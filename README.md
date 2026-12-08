@@ -12,7 +12,7 @@
 > acquired throughout the course in a less structured environment.
 > This project is also structured for you to host on a webpage and link as proof of work on your resume or CV.
 >
-> Hints to answer the research questions can be found Hints section. You are challanged not to use these hints unless needed.
+> Hints to answer the research questions can be found Hints section. You are challenged not to use these hints unless needed.
 >
 > A short self rubric can be found at the end of the README in the Rubric section to help the self-assessment of your project. Do not expand the rubric items until you have finished a draft of your project.
 >

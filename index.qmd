@@ -1,12 +1,12 @@
 ---
-title: "Project"
-author: "Insert Name Here"
-subtitle: "Investigation into Chicago taxis"
-echo: false
+title: "Duke University - Data Science with R <br> Data-Tidying-Import-Project"
+author: "Fabien Arriol"
+subtitle: "Inflation in the US"
+echo: True
 bibliography: references.bib
 ---
 
-## Packages 
+## Packages
 
 ```{r}
 #| warning: false
@@ -18,10 +18,136 @@ library(readxl)
 library(scales)
 ```
 
-## Question 1
+## Importing data
 
+```{r}
+# Importing data from cpi-divisions.xlsx file
+CPI_Division_Raw <- read_excel(
+    "data/cpi-divisions.xlsx",
+    skip = 2,
+    col_names = c("CPI_Division_Id","CPI_Division_Description"))
 
-## Question 2 
+# Looking at imported data
+print(CPI_Division_Raw)
+```
 
+```{r}
+#| message: false
+#| 
+# Importing data from us_inflation.csv file
+US_Inflation_Raw <- read_csv("data/us-inflation.csv") |>
+    rename(CPI_Division_Id = cpi_division_id) |>
+    mutate(country = NULL)
 
-## Your own question 
+# Looking at imported data
+print(US_Inflation_Raw)
+```
+
+## Merging and pivoting data
+
+```{r}
+#| message: false
+#| 
+# Merging both imported data frames into one single data frame
+Merged_Inflation_Data <- inner_join(CPI_Division_Raw, US_Inflation_Raw, by = "CPI_Division_Id")
+
+# Displaying merged data
+print(Merged_Inflation_Data)
+```
+
+```{r}
+# Pivoting Data - From wider to longer
+Longer_Inflation_Data <- Merged_Inflation_Data |>
+    pivot_longer(
+        cols = "2011":"2021",
+        names_to = "Year",
+        values_to = "Inflation_Rate",
+        values_drop_na = TRUE
+    ) |>
+    mutate(Year = as.numeric(Year))
+
+# Displaying pivoted data
+print(Longer_Inflation_Data)
+```
+
+## Question 1 :
+
+## Calculate the minimum and maximum annuel inflation percentage for each cpi division.
+
+```{r}
+#| message: false
+#| 
+# Calculating minimum annual inflation rates for each CPI division
+Longer_Inflation_Data |>
+    group_by(CPI_Division_Id, CPI_Division_Description) |>
+    summarize(
+        Min_Inflation_Rate = min(Inflation_Rate),
+        Min_Year = Year[which.min(Inflation_Rate)],
+    )
+
+# Calculating maximum annual inflation rates for each CPI division
+Longer_Inflation_Data |>
+    group_by(CPI_Division_Id, CPI_Division_Description) |>
+    summarize(
+        Max_Inflation_Rate = max(Inflation_Rate),
+        Max_Year = Year[which.max(Inflation_Rate)],
+    )
+
+```
+
+## Question 2 :
+
+## Recreate a plot of annual inflation vs. year for these divisions. Then, in a few sentences, describe the patterns you observe in the plot, particularly focusing on anything you find surprising or not surprising, based on your knowledge (or lack thereof) of inflation rates in the US over the last decade.
+
+```{r}
+# Calulating average infltion per year
+Average_By_Year <- Longer_Inflation_Data |>
+    group_by(Year) |>
+    summarize(
+        Average = mean(Inflation_Rate)        
+    )
+
+Average_By_Year
+
+Longer_Inflation_Data |>
+    ggplot(
+        aes(x= Year, y = Inflation_Rate, color = CPI_Division_Description)
+    ) + 
+    geom_point() +
+    geom_line() +
+    theme_minimal() +
+    theme(legend.position = "bottom") +
+    guides(color = guide_legend(ncol = 2)) +
+    scale_y_continuous(
+        limits = c(-11,16),
+        expand = c(0,0),
+        breaks = seq(-10, 16, 2),
+        labels = label_number(scale = 1, suffix = " %")
+    ) +
+    scale_x_continuous(
+        limits = c(2011,2021),
+        breaks = seq(2011, 2021, 1)
+    ) +
+    labs(
+        title = "Yearly Inflation Rate per Consumer Price Index (CPI) divisions",
+        subtitle = "USA, years 2011 to 2021, the black line shows the yearly average",
+        x = NULL,
+        y = "Yearly Inflation Rate",
+        color = NULL,
+        caption = "Source : OECD"
+    ) +
+    geom_line(
+        data = Average_By_Year,
+        aes(x = Year, y = Average),
+    color = "black",
+    linewidth = 1.2
+    )
+```
+
+The **overall yearly average inflation was relatively stable throughout most of this period (2011 to 2020). Most CPI divisions stayed within a narrow range of** -1% **to** +4% during this time, with **two exceptions:**
+
+- **Transport** was by far the **most volatile CPI division**, ranging from **-10%** in 2015 to +12% in 2011.
+
+- **Communication** was also notable, as it trended well below the overall yearly average.
+
+The **year 2021 showed a major shift**, with **most sectors suffering from a significant increase in prices**. This major spike highlights the **huge impact of the COVID-19 pandemic on prices**.
