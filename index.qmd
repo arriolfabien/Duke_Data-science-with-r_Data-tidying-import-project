@@ -110,6 +110,7 @@ Average_By_Year <- Longer_Inflation_Data |>
 Average_By_Year
 
 Longer_Inflation_Data |>
+    filter(CPI_Division_Id %in% c(3, 10, 1, 7))|>
     ggplot(
         aes(x= Year, y = Inflation_Rate, color = CPI_Division_Description)
     ) + 
@@ -130,9 +131,9 @@ Longer_Inflation_Data |>
     ) +
     labs(
         title = "Yearly Inflation Rate per Consumer Price Index (CPI) divisions",
-        subtitle = "USA, years 2011 to 2021, the black line shows the yearly average",
+        subtitle = "USA, years 2011 to 2021, the black line shows the overall yearly average",
         x = NULL,
-        y = "Yearly Inflation Rate",
+        y = "Yearly inflation rate",
         color = NULL,
         caption = "Source : OECD"
     ) +
@@ -144,10 +145,8 @@ Longer_Inflation_Data |>
     )
 ```
 
-The **overall yearly average inflation was relatively stable throughout most of this period (2011 to 2020). Most CPI divisions stayed within a narrow range of** -1% **to** +4% during this time, with **two exceptions:**
+The **overall yearly average inflation** was relatively **stable throughout most of this period** (2011 to 2020). Most CPI divisions stayed within a **narrow range of -1% to +4%** during this time, with **one major exception:**
 
 - **Transport** was by far the **most volatile CPI division**, ranging from **-10%** in 2015 to +12% in 2011.
-
-- **Communication** was also notable, as it trended well below the overall yearly average.
 
 The **year 2021 showed a major shift**, with **most sectors suffering from a significant increase in prices**. This major spike highlights the **huge impact of the COVID-19 pandemic on prices**.
